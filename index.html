@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ForceCraft: Text Wars</title>
+  <style>
+    body {
+      background: black;
+      color: limegreen;
+      font-family: monospace;
+      padding: 20px;
+    }
+    #output {
+      white-space: pre-wrap;
+      min-height: 300px;
+    }
+    input {
+      width: 100%;
+      font-family: monospace;
+      background: black;
+      color: limegreen;
+      border: 1px solid limegreen;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>FORCECRAFT: TEXT WARS</h1>
+  <div id="output">Initializing game...</div>
+  <input id="input" type="text" placeholder="> Type your command here" autocomplete="off" />
+  
+  <script>
+    const output = document.getElementById('output');
+    const input = document.getElementById('input');
+
+    let gameState = {
+      phase: 'start',
+      force: null,
+      charge: 0,
+      health: 100,
+      overload: 0,
+    };
+
+    function write(text) {
+      output.textContent += `\n${text}`;
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function clearOutput() {
+      output.textContent = '';
+    }
+
+    function processInput(cmd) {
+      cmd = cmd.trim().toLowerCase();
+
+      if (gameState.phase === 'start') {
+        write("Choose your force:");
+        write("[1] Gravity\n[2] Electromagnetism\n[3] Strong\n[4] Weak");
+        gameState.phase = 'chooseForce';
+
+      } else if (gameState.phase === 'chooseForce') {
+        switch (cmd) {
+          case '1': gameState.force = 'Gravity'; break;
+          case '2': gameState.force = 'Electromagnetism'; break;
+          case '3': gameState.force = 'Strong'; break;
+          case '4': gameState.force = 'Weak'; break;
+          default: write("Invalid force. Pick 1-4."); return;
+        }
+        write(`You have chosen: ${gameState.force}`);
+        write("You awaken in the Quantum Chamber...");
+        gameState.phase = 'firstEncounter';
+        write("A strange particle floats nearby...");
+        write("[1] Zap it with EM Pulse\n[2] Absorb it\n[3] Ignore it");
+        
+      } else if (gameState.phase === 'firstEncounter') {
+        if (gameState.force === 'Electromagnetism') {
+          if (cmd === '1') {
+            write("⚡ You ZAP the particle! It sizzles and splits into a capacitor.");
+            gameState.charge += 5;
+            write("+5 Charge. You now have " + gameState.charge + " Charge.");
+            write("Ability unlocked: Photon Dash!");
+            gameState.phase = 'next';
+          } else if (cmd === '2') {
+            write("You absorb the particle. Feels tingly. +2 Charge.");
+            gameState.charge += 2;
+            gameState.phase = 'next';
+          } else if (cmd === '3') {
+            write("You ignore the particle. It silently judges you.");
+            gameState.phase = 'next';
+          } else {
+            write("Invalid input. Try 1-3.");
+            return;
+          }
+        } else {
+          write("This scene is only coded for Electromagnetism right now. 👀");
+        }
+
+        write("\n[Next scene coming soon...]");
+      }
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const cmd = input.value;
+        write(`> ${cmd}`);
+        processInput(cmd);
+        input.value = '';
+      }
+    });
+
+    clearOutput();
+    write("Welcome to FORCECRAFT!");
+    processInput('');
+  </script>
+</body>
+</html>
